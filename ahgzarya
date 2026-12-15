@@ -1,0 +1,331 @@
+
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&amp;display=swap" rel="stylesheet"></link>
+
+<style>
+  #jaz-splitter-app {
+    font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif !important;
+    direction: rtl !important;
+    text-align: right;
+    background: #f4f7f5;
+    color: #1a2b24;
+    border: 1px solid #d7e4dd;
+    border-radius: 16px;
+    padding: 20px;
+    max-width: 850px;
+    margin: 15px auto;
+    box-sizing: border-box;
+  }
+  #jaz-splitter-app * { box-sizing: border-box; }
+  #jaz-splitter-app .js-head {
+    background: linear-gradient(135deg, #07382b, #0d5c46);
+    color: #fff;
+    padding: 20px 16px;
+    border-radius: 12px;
+    text-align: center;
+    border-bottom: 4px solid #c6962c;
+    margin-bottom: 16px;
+  }
+  #jaz-splitter-app .js-title {
+    font-size: 22px !important;
+    font-weight: 800 !important;
+    color: #ffffff !important;
+    margin: 0 0 6px !important;
+    text-align: center !important;
+  }
+  #jaz-splitter-app .js-sub {
+    color: #dfeee7 !important;
+    margin: 0 !important;
+    font-size: 14px !important;
+    text-align: center !important;
+  }
+  #jaz-splitter-app .js-upload {
+    background: #eef7f3;
+    border: 2px dashed #0d5c46;
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  #jaz-splitter-app .js-upload label {
+    display: inline-block;
+    background: #0d5c46;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 15px;
+  }
+  #jaz-splitter-app .js-upload input[type="file"] { display: none; }
+  #jaz-splitter-app .js-status {
+    text-align: center !important;
+    font-weight: 700;
+    color: #0d5c46;
+    margin: 10px 0 14px;
+    font-size: 14.5px;
+  }
+  #jaz-splitter-app .js-btn-all {
+    display: block;
+    width: 100%;
+    background: #c6962c;
+    color: #16221d;
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 14px;
+    cursor: pointer;
+  }
+  #jaz-splitter-app .js-btn-all:disabled { opacity: 0.45; cursor: not-allowed; }
+  #jaz-splitter-app .js-list { display: flex; flex-direction: column; gap: 10px; }
+  #jaz-splitter-app .js-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: #ffffff;
+    border: 1px solid #dce6e1;
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  #jaz-splitter-app .js-info strong { color: #07382b; display: block; font-size: 15px; }
+  #jaz-splitter-app .js-info span { font-size: 13px; color: #566e64; }
+  #jaz-splitter-app .js-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  #jaz-splitter-app .js-btn-play,
+  #jaz-splitter-app .js-btn-dl {
+    font-family: inherit;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  #jaz-splitter-app .js-btn-play {
+    background: #fdf8eb;
+    color: #7a580a;
+    border: 1px solid #e2c574;
+  }
+  #jaz-splitter-app .js-btn-dl {
+    background: #0d5c46;
+    color: #fff;
+    border: none;
+  }
+  #jaz-splitter-app .js-btn-play:disabled,
+  #jaz-splitter-app .js-btn-dl:disabled { opacity: 0.45; cursor: not-allowed; }
+</style>
+
+<div id="jaz-splitter-app">
+  <div class="js-head">
+    <div class="js-title">🎧 مقسّم صوت المقدمة الجزرية إلى 16 درساً</div>
+    <p class="js-sub">اختر ملف الصوت الكامل من جهازك، وسيتم قصّه وتجهيزه للتحميل درساً بدرس</p>
+  </div>
+
+  <div class="js-upload">
+    <label>📂 اختر ملف الصوت الكامل من جهازك</label>
+    <input accept="audio/https://drive.google.com/file/d/1eKiQ3Bg8OrQMVzOuzi9sq07BZND9bKcF/view?usp=sharing" id="jazSplitFileInput" type="file" />
+  </div>
+
+  <div class="js-status" id="jazSplitStatus">في انتظار اختيار ملف الصوت...</div>
+  <button class="js-btn-all" disabled="" id="jazSplitDlAll">⬇️ تحميل جميع الدروس الـ 16 تلقائياً</button>
+
+  <div class="js-list" id="jazSplitList"></div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+(function() {
+  const lessons = [
+    { title: 'الدرس 01 - المقدمة (الأبيات 1 - 8)', start: 0, end: 69 },
+    { title: 'الدرس 02 - باب مخارج الحروف', start: 69, end: 161 },
+    { title: 'الدرس 03 - باب صفات الحروف', start: 161, end: 223 },
+    { title: 'الدرس 04 - باب التجويد', start: 223, end: 284 },
+    { title: 'الدرس 05 - باب ذكر بعض التنبيهات', start: 284, end: 347 },
+    { title: 'الدرس 06 - باب الراءات', start: 347, end: 375 },
+    { title: 'الدرس 07 - باب اللامات وأحكام متفرقة', start: 375, end: 447 },
+    { title: 'الدرس 08 - باب الضاد والظاء', start: 447, end: 535 },
+    { title: 'الدرس 09 - باب النون والميم المشددتين والساكنة', start: 535, end: 568 },
+    { title: 'الدرس 10 - باب النون الساكنة والتنوين', start: 568, end: 606 },
+    { title: 'الدرس 11 - باب المد', start: 606, end: 642 },
+    { title: 'الدرس 12 - باب معرفة الوقف والابتداء', start: 642, end: 698 },
+    { title: 'الدرس 13 - باب المقطوع والموصول', start: 698, end: 835 },
+    { title: 'الدرس 14 - باب التاءات', start: 835, end: 896 },
+    { title: 'الدرس 15 - باب همز الوصل', start: 896, end: 923 },
+    { title: 'الدرس 16 - باب الوقف على أواخر الكلم والخاتمة', start: 923, end: null }
+  ];
+
+  let decodedBuffer = null;
+  let previewAudio = null;
+  let activePlayBtn = null;
+
+  const statusEl = document.getElementById('jazSplitStatus');
+  const listEl = document.getElementById('jazSplitList');
+  const dlAllBtn = document.getElementById('jazSplitDlAll');
+  const fileInput = document.getElementById('jazSplitFileInput');
+
+  function fmt(s) {
+    if (s === null) return 'النهاية';
+    const m = String(Math.floor(s / 60)).padStart(2, '0');
+    const sec = String(Math.floor(s % 60)).padStart(2, '0');
+    return m + ':' + sec;
+  }
+
+  function bufferToWav(abuffer, startSec, endSec) {
+    const targetRate = 22050;
+    const origRate = abuffer.sampleRate;
+    const startSample = Math.floor(startSec * origRate);
+    const endSample = Math.min(abuffer.length, Math.floor((endSec || abuffer.duration) * origRate));
+    const origLen = Math.max(0, endSample - startSample);
+    const ratio = origRate / targetRate;
+    const newLen = Math.floor(origLen / ratio);
+
+    const numCh = abuffer.numberOfChannels;
+    const buffer = new ArrayBuffer(44 + newLen * 2);
+    const view = new DataView(buffer);
+    const writeStr = function(off, str) {
+      for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+    };
+
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + newLen * 2, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, targetRate, true);
+    view.setUint32(28, targetRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, newLen * 2, true);
+
+    const channels = [];
+    for (let c = 0; c < numCh; c++) channels.push(abuffer.getChannelData(c));
+
+    let offset = 44;
+    for (let i = 0; i < newLen; i++) {
+      const idx = startSample + Math.floor(i * ratio);
+      let sample = 0;
+      for (let c = 0; c < numCh; c++) sample += channels[c][idx] || 0;
+      sample /= numCh;
+      sample = Math.max(-1, Math.min(1, sample));
+      view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+      offset += 2;
+    }
+    return new Blob([buffer], { type: 'audio/wav' });
+  }
+
+  function renderList() {
+    listEl.innerHTML = '';
+    lessons.forEach(function(l) {
+      const item = document.createElement('div');
+      item.className = 'js-item';
+
+      const info = document.createElement('div');
+      info.className = 'js-info';
+      const strong = document.createElement('strong');
+      strong.textContent = l.title;
+      const span = document.createElement('span');
+      span.textContent = 'من ' + fmt(l.start) + ' إلى ' + fmt(l.end);
+      info.appendChild(strong);
+      info.appendChild(span);
+
+      const btns = document.createElement('div');
+      btns.className = 'js-btns';
+
+      const playBtn = document.createElement('button');
+      playBtn.className = 'js-btn-play';
+      playBtn.textContent = '\u25B6 سماع';
+      playBtn.disabled = !decodedBuffer;
+      playBtn.addEventListener('click', function() {
+        if (!decodedBuffer) return;
+        if (previewAudio && !previewAudio.paused && activePlayBtn === playBtn) {
+          previewAudio.pause();
+          playBtn.textContent = '\u25B6 سماع';
+          return;
+        }
+        if (previewAudio) previewAudio.pause();
+        if (activePlayBtn) activePlayBtn.textContent = '\u25B6 سماع';
+        const blob = bufferToWav(decodedBuffer, l.start, l.end);
+        previewAudio = new Audio(URL.createObjectURL(blob));
+        activePlayBtn = playBtn;
+        playBtn.textContent = '\u23F9 إيقاف';
+        previewAudio.onended = function() { playBtn.textContent = '\u25B6 سماع'; };
+        previewAudio.play();
+      });
+
+      const dlBtn = document.createElement('button');
+      dlBtn.className = 'js-btn-dl';
+      dlBtn.textContent = 'تحميل';
+      dlBtn.disabled = !decodedBuffer;
+      dlBtn.addEventListener('click', function() {
+        if (!decodedBuffer) return;
+        const blob = bufferToWav(decodedBuffer, l.start, l.end);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = l.title + '.wav';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+
+      btns.appendChild(playBtn);
+      btns.appendChild(dlBtn);
+      item.appendChild(info);
+      item.appendChild(btns);
+      listEl.appendChild(item);
+    });
+  }
+
+  fileInput.addEventListener('change', async function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    statusEl.textContent = 'جاري قراءة وتجهيز الملف الصوتي... يرجى الانتظار';
+    try {
+      const arrayBuf = await file.arrayBuffer();
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      decodedBuffer = await ctx.decodeAudioData(arrayBuf);
+      lessons[lessons.length - 1].end = Math.floor(decodedBuffer.duration);
+      statusEl.textContent = 'تم تجهيز الدروس الـ 16 بنجاح! اضغط (سماع) أو (تحميل) لأي درس.';
+      dlAllBtn.disabled = false;
+      renderList();
+    } catch (err) {
+      statusEl.textContent = 'تعذر قراءة الملف: تأكد أنه ملف صوتي سليم (MP3 أو M4A أو WAV).';
+    }
+  });
+
+  dlAllBtn.addEventListener('click', function() {
+    if (!decodedBuffer) return;
+    const buttons = listEl.querySelectorAll('.js-btn-dl');
+    buttons.forEach(function(btn, i) {
+      setTimeout(function() { btn.click(); }, i * 500);
+    });
+  });
+
+  renderList();
+})();
+</script>
